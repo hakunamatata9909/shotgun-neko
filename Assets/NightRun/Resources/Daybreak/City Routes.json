@@ -1,0 +1,124 @@
+{
+    "routes": [
+        {
+            "stage": 1,
+            "seed": 2318,
+            "candidate": 1,
+            "hash": -2123972496
+        },
+        {
+            "stage": 2,
+            "seed": 2749,
+            "candidate": 2,
+            "hash": 200398400
+        },
+        {
+            "stage": 3,
+            "seed": 3180,
+            "candidate": 2,
+            "hash": 802098485
+        },
+        {
+            "stage": 4,
+            "seed": 3611,
+            "candidate": 3,
+            "hash": 1548593411
+        },
+        {
+            "stage": 5,
+            "seed": 4042,
+            "candidate": 4,
+            "hash": -305151895
+        },
+        {
+            "stage": 1,
+            "seed": 4642,
+            "candidate": 2,
+            "hash": 1738102647
+        },
+        {
+            "stage": 2,
+            "seed": 5073,
+            "candidate": 0,
+            "hash": 1466988093
+        },
+        {
+            "stage": 3,
+            "seed": 5504,
+            "candidate": 0,
+            "hash": 1774460329
+        },
+        {
+            "stage": 4,
+            "seed": 5935,
+            "candidate": 0,
+            "hash": -1712449227
+        },
+        {
+            "stage": 5,
+            "seed": 6366,
+            "candidate": 0,
+            "hash": -1721926765
+        },
+        {
+            "stage": 1,
+            "seed": 8784,
+            "candidate": 1,
+            "hash": -1715833876
+        },
+        {
+            "stage": 2,
+            "seed": 9215,
+            "candidate": 0,
+            "hash": 1953387564
+        },
+        {
+            "stage": 3,
+            "seed": 9646,
+            "candidate": 3,
+            "hash": 796888945
+        },
+        {
+            "stage": 4,
+            "seed": 10077,
+            "candidate": 0,
+            "hash": 700312495
+        },
+        {
+            "stage": 5,
+            "seed": 10508,
+            "candidate": 2,
+            "hash": 894950303
+        },
+        {
+            "stage": 1,
+            "seed": 10032,
+            "candidate": 4,
+            "hash": 78042279
+        },
+        {
+            "stage": 2,
+            "seed": 10463,
+            "candidate": 0,
+            "hash": 570234029
+        },
+        {
+            "stage": 3,
+            "seed": 10894,
+            "candidate": 3,
+            "hash": 659491664
+        },
+        {
+            "stage": 4,
+            "seed": 11325,
+            "candidate": 1,
+            "hash": 1080911492
+        },
+        {
+            "stage": 5,
+            "seed": 11756,
+            "candidate": 0,
+            "hash": -2096861396
+        }
+    ]
+}

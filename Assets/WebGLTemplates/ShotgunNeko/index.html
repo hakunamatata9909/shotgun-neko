@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#061828">
+  <title>샷건 네코 · Shotgun Neko</title>
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display:none !important; }
+    html,body {
+      margin:0; height:100%; overflow:hidden; color:#fff6da; background:#051523;
+      font: 1rem "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    }
+    #unity-player {
+      display:grid; place-items:center; position:relative; width:100%; height:100vh; height:100dvh;
+      background:#051523;
+    }
+    #unity-frame {
+      position:relative; aspect-ratio:16 / 9; overflow:hidden; container-type:inline-size;
+      width:min(100vw,calc(100vh * 16 / 9)); width:min(100vw,calc(100dvh * 16 / 9));
+    }
+    #unity-canvas,#travel { position:absolute; inset:0; display:block; width:100%; height:100%; outline:none; }
+    #unity-canvas { background:#0a1b29; touch-action:none; }
+    #travel {
+      background:linear-gradient(#061d36 0%,#113857 40%,#395578 69%,#cf7679 87%,#ffb672 99%);
+      overflow:hidden; isolation:isolate; pointer-events:none;
+    }
+    .skyline { position:absolute; inset:0; width:100%; height:100%; z-index:-1; }
+    .identity { position:absolute; left:24%; top:23%; width:52%; text-align:center; }
+    .identity small {
+      color:#ffd48a; font:800 13px/1.2 system-ui,sans-serif;
+      font-size:1.39cqw; letter-spacing:.44em; margin-left:.44em;
+    }
+    .identity strong {
+      display:block; font-size:34px; font-size:3.45cqw; line-height:1.55;
+      letter-spacing:-.044em; font-weight:900; text-shadow:0 .3cqw #091e37;
+    }
+    .path {
+      --progress:0%; position:absolute; left:22%; width:56%; top:56.8%; height:1.7%;
+      padding:.2cqw; background:#092335; box-shadow:0 .35cqw #162f4e;
+    }
+    #unity-progress { appearance:none; background:#284761; border:none; width:100%; height:100%; display:block; }
+    #unity-progress::-webkit-progress-bar { background:#284761; }
+    #unity-progress::-webkit-progress-value { background:#ffd174; }
+    #unity-progress::-moz-progress-bar { background:#ffd174; }
+    #runner { position:absolute; bottom:100%; left:var(--progress); width:13%; height:auto; transform:translateX(-58%); }
+    #legs-a,#tail { animation:skip .37s steps(1,end) infinite; }
+    #legs-b { animation:skip .37s steps(1,end) -.185s infinite; }
+    #body { animation:bob .185s steps(2,end) infinite; }
+    @keyframes skip { 0%,100% { opacity:1; } 50% { opacity:0; } }
+    @keyframes bob { 50% { transform:translateY(-1px); } }
+    #goal { position:absolute; width:6%; height:auto; right:-2.6%; bottom:203%; animation:bob 1s steps(2,end) infinite; }
+    .progress-info {
+      position:absolute; left:22%; width:53%; top:61.8%; color:#fff1c8; font-size:15px;
+      font-size:1.6cqw; font-weight:700; display:flex; justify-content:space-between; align-items:baseline;
+    }
+    .error .path,.error .progress-info,.error .identity { visibility:hidden; }
+    #percent { font:800 16px/1.1 ui-monospace,monospace; font-size:1.83cqw; }
+    #hint { color:#f9f5e8; text-shadow:0 .2cqw #14345b; }
+    #hint b { color:#ffdb84; font-weight:900; letter-spacing:.03em; }
+    #alert {
+      position:absolute; left:50%; top:50%; width:min(85%,32rem); transform:translate(-50%,-50%);
+      font-size:clamp(12px,1.8cqw,18px); background:#0b2235; color:#fff2d7; padding:1.25em;
+      border:2px solid #ffc569; overflow:auto; max-height:88%; overflow-wrap:anywhere;
+    }
+    #unity-message { margin:0; white-space:pre-line; }
+    #retry { color:#092236; background:#ffc569; padding:.5em .9em; font:inherit; font-weight:800; border:0; margin-top:.8em; cursor:pointer; }
+    #unity-fullscreen {
+      position:absolute; right:1.8%; top:2.7%; width:clamp(25px,3.5cqw,48px); aspect-ratio:1;
+      border:1px solid #f8ebc97a; color:#fff2d7; padding:.6cqw; cursor:pointer; background:#081f32cc;
+    }
+    #unity-fullscreen:hover,#unity-fullscreen:focus-visible { background:#15425b; color:#ffca63; }
+    #unity-fullscreen svg { height:100%; width:100%; display:block; }
+    @media (prefers-reduced-motion:reduce) {
+      #body,#tail,#legs-a,#legs-b,#goal { animation:none; }
+      #legs-b { display:none; }
+    }
+  </style>
+</head>
+<body>
+  <main id="unity-player">
+    <div id="unity-frame">
+      <canvas id="unity-canvas" width="{{{ WIDTH }}}" height="{{{ HEIGHT }}}" tabindex="-1" aria-label="샷건 네코 게임 화면"></canvas>
+      <section id="travel" aria-label="게임 불러오는 중">
+        <svg class="skyline" aria-hidden="true" viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="windows" width="46" height="30" patternUnits="userSpaceOnUse">
+              <path fill="#b47567" d="M5 5h7v6H5zM32 19h7v6h-7z"/>
+              <path fill="#ffce7a" d="M15 5h4v6h-4z"/>
+            </pattern>
+            <path id="skyline" d="M0 409h22v-42h33v13h37v40h24v-55h34v-28h32v68h40v11h50v18h45v-42h29v17h12v45h42v-38h38v-23h45v38h33v-14h35v12h19v-28h43v-14h31v49h37v-27h43v-63h38v42h13v-16h39v35h45v11h26v-59h40v-21h25v220H0z"/>
+            <path id="lamp" d="M-7 0H7V4H11V10H14V31H11V37H7V41H-7V37H-11V31H-14V10H-11V4H-7z"/>
+            <g id="lantern">
+              <use href="#lamp" fill="#ff8255"/>
+              <path fill="#ffd87d" d="M-8 9H8V30H-8z"/>
+              <path fill="#ea6246" d="M-13 12H13V15H-13zM-13 24h26v3h-26z"/>
+              <path fill="#101d33" d="M-7-2H7V3H-7zM-7 37H7V42H-7zM-1 42H1V51H-1z"/>
+            </g>
+          </defs>
+          <path fill="#ffe2a3" d="M778 69a44 44 0 1 0 52 62 41 41 0 0 1-52-62z"/>
+          <path fill="#b9e4e1" d="M63 43h2v2h-2zM173 142h4v4h-4zM115 173h2v2h-2zM686 51h2v2h-2zM354 94h2v2h-2zM544 46h3v3h-3zM379 56h3v3h-3zM293 114h3v3h-3zM859 136h4v4h-4zM628 99h2v2h-2zM925 212h3v3h-3zM680 198h2v2h-2zM574 118h2v2h-2zM323 213h3v3h-3z"/>
+          <path stroke="#ffc476" stroke-width="3" d="M253 40v12m-6-6h12M641 241v12m-6-6h12M879 79v12m-6-6h12"/>
+          <path fill="#44426b" d="M0 347l76-14 135 78 91-18 86 38 44-13 91 1 158-46 118 17 161-90v240H0z"/>
+          <path fill="#1e3452" d="M794 405l13-112h-6v-19h-6v-6h16v-53h4v53h16v6h-6v19h-6l13 112z"/>
+          <path fill="#ffbd71" d="M803 277h20v6h-20zM811 211h4v4h-4z"/>
+          <use href="#skyline" fill="#1d3750"/>
+          <use href="#skyline" fill="url(#windows)" opacity=".75"/>
+          <path fill="#092237" d="M0 352h99v6h31v30H93v26h64v25h39v38h108v-16h34v36h106v-16h69v-34h108v35h42v-29h98v-24h55v-21h47v-11h46v-49h51v192H0z"/>
+          <path stroke="#05192a" stroke-width="4" fill="none" d="M-10 118Q200 38 347-12M622-10Q778 61 970 52"/>
+          <use href="#lantern" x="53" y="93"/><use href="#lantern" x="137" y="62"/><use href="#lantern" x="228" y="29"/>
+          <use href="#lantern" x="735" y="28"/><use href="#lantern" x="829" y="46"/><use href="#lantern" x="921" y="52"/>
+        </svg>
+        <div class="identity"><small>SHOTGUN NEKO</small><strong>시장으로 가는 길</strong></div>
+        <div class="path">
+          <progress id="unity-progress" max="1" value="0" aria-label="게임 불러오는 중"></progress>
+          <svg id="goal" viewBox="0 0 24 14" shape-rendering="crispEdges" aria-hidden="true">
+            <path fill="#8af3d7" d="M0 6h2V4h3V2h9V4h3V6h2V4h2V2h3V12h-3v-2h-2V8h-2v2h-3v2H5v-2H2V8H0z"/>
+            <path fill="#122f46" d="M4 5h2v2H4zM9 4h1v6H9z"/>
+          </svg>
+          <svg id="runner" viewBox="0 0 32 22" shape-rendering="crispEdges" aria-hidden="true">
+            <g fill="#ffab43">
+              <path id="legs-a" d="M9 19H5v1H2v2h5v-1h4v-2h10v3h4v-2h-2v-2h-3v-2H9z"/>
+              <path id="legs-b" d="M9 18h1v2h3v2h4v-2h-2v-2h4v4h-4v-2h2v-4H9z"/>
+            </g>
+            <g id="body">
+              <path fill="#ff9b31" d="M10 16H5v-2H2V9H0V4h4v8h6z"/>
+              <path id="tail" fill="#ffad45" d="M6 15H2v-1H0V4h3v8h3z"/>
+              <path fill="#f2612f" d="M0 7h4v2H0zM5 12h2v4H5z"/>
+              <path fill="#ffb944" d="M8 19v-7h2v-2h7V8h2V2h2v2h2v2h3V4h2V2h2v9h2v4h-2v2h-4v2z"/>
+              <path fill="#e55b26" d="M12 10h2v4h-2zM16 10h2v4h-2zM23 6h2v3h-2zM26 6h2v2h-2zM18 12h3v2h-3z"/>
+              <path fill="#fff0bc" d="M22 14h3v-2h5v4h-2v2h-6zM0 4h4v2H0z"/>
+              <path fill="#131d2d" d="M24 10h2v2h-2zM30 11h2v2h-2z"/>
+              <path fill="#f84938" d="M19 15h4v2h-4zM16 14h3v2h-3zM11 13h5v2h-5z"/>
+            </g>
+          </svg>
+        </div>
+        <div class="progress-info">
+          <span id="hint"><b>Shift</b>를 길게 누르면 드론에 매달려요</span>
+          <output id="percent">0%</output>
+        </div>
+      </section>
+      <button id="unity-fullscreen" type="button" aria-label="전체 화면" title="전체 화면" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.5" d="M10 3H3v7M14 3h7v7M3 14v7h7M14 21h7v-7"/></svg>
+      </button>
+      <div id="alert" hidden><p id="unity-message" role="status"></p><button id="retry" hidden>다시 불러오기</button></div>
+    </div>
+  </main>
+  <script>
+    const player = document.querySelector("#unity-player");
+    const canvas = document.querySelector("#unity-canvas");
+    const travel = document.querySelector("#travel");
+    const track = travel.querySelector(".path");
+    const fish = document.querySelector("#goal");
+    const progressBar = document.querySelector("#unity-progress");
+    const percent = document.querySelector("#percent");
+    const hint = document.querySelector("#hint");
+    const notice = document.querySelector("#alert");
+    const message = document.querySelector("#unity-message");
+    const retry = document.querySelector("#retry");
+    const fullscreen = document.querySelector("#unity-fullscreen");
+    let messageTimer, lastPercent = -1;
+    let ready = false, failed = false;
+
+    function showMessage(text, type) {
+      if (failed) return;
+      window.clearTimeout(messageTimer);
+      failed = type === "error";
+      if (failed) {
+        console.error(text);
+        message.textContent = "시장을 열지 못했어요. 연결과 브라우저의 그래픽 가속 설정을 확인해 주세요.";
+        retry.hidden = false;
+        travel.classList.add("error");
+      } else {
+        message.textContent = text;
+        messageTimer = window.setTimeout(() => { notice.hidden = true; }, 5000);
+      }
+      notice.hidden = false;
+      if (failed) retry.focus();
+    }
+    retry.addEventListener("click", () => window.location.reload());
+
+    function onProgress(progress) {
+      const amount = Math.max(0, Math.min(100, Math.round(progress * 100)));
+      if (amount <= lastPercent) return;
+      lastPercent = amount;
+      progressBar.value = amount / 100;
+      percent.value = amount + "%";
+      track.style.setProperty("--progress", percent.value);
+      if (amount >= 94) {
+        fish.style.display = "none";
+        hint.textContent = "시장에 도착했어요";
+      }
+    }
+
+    function updateFullscreenControl() {
+      fullscreen.hidden = !ready || !document.fullscreenEnabled || document.pointerLockElement === canvas ||
+        canvas.hasAttribute("data-combat");
+      const name = document.fullscreenElement === player ? "전체 화면 종료" : "전체 화면";
+      fullscreen.setAttribute("aria-label", name);
+      fullscreen.title = name + " (F)";
+    }
+
+    async function toggleFullscreen() {
+      if (!ready || !document.fullscreenEnabled) return;
+      try {
+        if (document.fullscreenElement === player) await document.exitFullscreen();
+        else await player.requestFullscreen();
+        canvas.focus({ preventScroll: true });
+      } catch (error) {
+        showMessage("이 창에서는 전체 화면을 사용할 수 없어요.", "warning");
+      }
+    }
+    fullscreen.addEventListener("click", toggleFullscreen);
+    document.addEventListener("keydown", e => {
+      if (e.code === "KeyF" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) toggleFullscreen();
+    });
+    document.addEventListener("fullscreenchange", updateFullscreenControl);
+    document.addEventListener("pointerlockchange", updateFullscreenControl);
+    new MutationObserver(updateFullscreenControl).observe(canvas, { attributes:true, attributeFilter:["data-combat"] });
+    canvas.addEventListener("contextmenu", e => e.preventDefault());
+    canvas.addEventListener("pointerdown", () => canvas.focus({ preventScroll: true }), true);
+    canvas.addEventListener("webglcontextlost", () => showMessage("화면 연결이 끊겼어요. 그래픽 장치를 기다리고 있어요.", "warning"));
+
+    const buildUrl = "Build";
+    const config = {
+      arguments: [],
+#if PROGRESSIVE_ASSET_LOADING
+      primaryDataUrls: {{{ JSON.stringify(PRIMARY_DATA_FILES) }}},
+      secondaryDataUrls: {{{ JSON.stringify(SECONDARY_DATA_FILES) }}},
+#else
+      dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+#endif
+      frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_WASM
+      codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+      symbolsUrl: buildUrl + "/{{{ SYMBOLS_FILENAME }}}",
+#endif
+      streamingAssetsUrl: "StreamingAssets",
+      fullscreenElementID: "unity-player",
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+      productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+      productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+      showBanner: showMessage,
+    };
+    const loader = document.createElement("script");
+    loader.src = buildUrl + "/{{{ LOADER_FILENAME }}}";
+    loader.onerror = () => showMessage("게임 파일을 불러오지 못했습니다.", "error");
+    loader.onload = async () => {
+      try {
+        await createUnityInstance(canvas, config, onProgress);
+        // Unity can resolve its loader promise several frames before the title.
+        // Keep the illustrated loading screen visible until the first menu frame.
+        let framesWaiting = 0;
+        const reveal = () => {
+          if (failed) return;
+          if (!window.nekoInteractive) {
+            if (!document.hidden && ++framesWaiting > 1800) {
+              showMessage("첫 화면을 표시하지 못했어요.", "error");
+              return;
+            }
+            requestAnimationFrame(reveal);
+            return;
+          }
+          travel.hidden = true;
+          ready = true;
+          updateFullscreenControl();
+        };
+        requestAnimationFrame(reveal);
+      } catch (error) { showMessage(String(error), "error"); }
+    };
+    if (location.protocol === "file:") {
+      travel.classList.add("error");
+      message.textContent = "게임을 열려면 로컬 웹 서버가 필요해요. 미리보기 폴더의 Play-Neko.cmd를 실행하거나 웹 주소에서 열어 주세요.";
+      notice.hidden = false;
+    } else {
+      document.body.appendChild(loader);
+    }
+  </script>
+</body>
+</html>
